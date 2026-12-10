@@ -1,0 +1,13 @@
+export type BookingStatus = 'pending' | 'partially_assigned' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
+export interface Booking { id: number; hospital_id: number; scheduled_start: string; scheduled_end: string; duration_hours: number; workers_required: number; address: string; notes: string | null; status: BookingStatus; hourly_rate: number; platform_fee_percent: number; subtotal: number; platform_fee: number; total_amount: number; cancellation_fee: number; payment_status: 'unpaid' | 'paid' | 'refunded' | 'waived'; cancelled_by: string | null; cancel_reason: string | null; created_at: string; workers_accepted?: number; workers_offered?: number }
+export interface Assignment { id: number; worker_id: number; worker_name: string; worker_phone: string; status: string; distance_km: number | null; check_in_at: string | null; check_out_at: string | null; rating_avg: number; jobs_completed: number; rated: boolean }
+export interface Complaint { id: number; booking_id: number; worker_id: number | null; subject: string; description: string; status: string; admin_notes: string | null; created_at: string }
+export interface Payment { id: number; booking_id: number; amount: number; provider: string; method: string | null; status: string; paid_at: string | null; created_at: string }
+export interface BookingDetail extends Booking { assignments: Assignment[]; payment: Payment | null; complaints: Complaint[] }
+export interface Quote { hourly_rate: number; platform_fee_percent: number; subtotal: number; platform_fee: number; total_amount: number; per_worker_earning: number; currency: string }
+export interface Pricing { hourly_rate: number; platform_fee_percent: number; min_booking_hours: number; max_workers_per_booking: number; cancellation_free_hours: number; cancellation_fee_percent: number; currency: string }
+
+export type TrainingType = 'housekeeping' | 'patient_care' | 'both';
+export type TrainingMode = 'onsite' | 'centre';
+export type TrainingStatus = 'pending' | 'contacted' | 'approved' | 'training_scheduled' | 'training_completed' | 'rejected';
+export interface TrainingRequest { id: number; hospital_id: number; hospital_name: string; contact_person: string; contact_phone: string; address: string; training_type: TrainingType; training_type_label: string; staff_count: number; training_mode: TrainingMode; training_mode_label: string; preferred_date: string | null; message: string | null; status: TrainingStatus; status_label: string; scheduled_at: string | null; contacted_at: string | null; closed_at: string | null; fee: number; created_at: string; updated_at: string }
