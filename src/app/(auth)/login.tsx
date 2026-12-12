@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../lib/auth';

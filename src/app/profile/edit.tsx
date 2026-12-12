@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import { api, errMsg } from '../../lib/api';

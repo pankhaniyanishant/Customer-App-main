@@ -1,4 +1,3 @@
-import React from 'react';
 import { View, Pressable, Text } from 'react-native';
 import { colors, radius } from '../lib/theme';
 import { LANGUAGES, useT } from '../lib/i18n';

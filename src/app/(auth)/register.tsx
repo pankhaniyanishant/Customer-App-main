@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { Link } from 'expo-router';
 import * as Location from 'expo-location';

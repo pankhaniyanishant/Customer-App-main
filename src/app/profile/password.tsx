@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { api, errMsg } from '../../lib/api';
 import { useT } from '../../lib/i18n';

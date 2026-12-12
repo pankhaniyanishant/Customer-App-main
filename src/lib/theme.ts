@@ -7,7 +7,6 @@ export const colors = {
   danger: '#b91c1c', dangerSoft: '#fee2e2', info: '#0e7490', infoSoft: '#cffafe', neutral: '#475569', neutralSoft: '#e2e8f0',
 };
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 };
-export const spacing = (n: number) => n * 4;
 
 export const statusTone: Record<string, { bg: string; fg: string }> = {
   pending: { bg: colors.warningSoft, fg: colors.warning }, partially_assigned: { bg: colors.warningSoft, fg: colors.warning },

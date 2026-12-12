@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert as RNAlert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
