@@ -77,6 +77,12 @@
         "projectId": "10ad8274-9d2f-4a16-80b7-e2e585231d7c"
       }
     },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/10ad8274-9d2f-4a16-80b7-e2e585231d7c"
+    },
     "owner": "nishant.pankhaniya"
   }
 }

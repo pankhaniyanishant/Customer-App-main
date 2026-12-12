@@ -14,6 +14,8 @@ function resolveBaseUrl(): string {
 }
 
 export const API_URL = resolveBaseUrl();
+export const API_ORIGIN = API_URL.replace(/\/api\/?$/, '');
+export const resolveMediaUrl = (path?: string | null) => (!path ? null : path.startsWith('http') ? path : `${API_ORIGIN}${path}`);
 export const api = axios.create({ baseURL: API_URL, timeout: 15000 });
 
 api.interceptors.request.use(async (config) => {

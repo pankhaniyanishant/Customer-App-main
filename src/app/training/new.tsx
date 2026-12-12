@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { api, errMsg } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { useT } from '../../lib/i18n';
 import { colors, radius } from '../../lib/theme';
 import { Screen, Card, Button, Input, P, H2, Alert, Row } from '../../components/ui';
 import { DateField } from '../../components/DateTimeField';
@@ -50,6 +51,7 @@ const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 export default function NewTrainingRequest() {
   const router = useRouter(); const qc = useQueryClient();
   const { user, profile } = useAuth();
+  const { t } = useT();
   const [f, setF] = useState({
     hospital_name: profile?.hospital_name || '', contact_person: profile?.contact_person || user?.name || '', contact_phone: user?.phone || '',
     address: profile?.city && !(profile.address || '').toLowerCase().includes(profile.city.toLowerCase()) ? [profile.address, profile.city].filter(Boolean).join(', ') : profile?.address || '', staff_count: '', preferred_date: '', message: '',
@@ -95,32 +97,32 @@ export default function NewTrainingRequest() {
         <Row style={{ alignItems: 'flex-start' }}>
           <Ionicons name="school" size={26} color={colors.primary} />
           <View style={{ flex: 1 }}>
-            <P bold style={{ color: colors.primary }}>Free staff training by GRUUTO</P>
-            <P small style={{ marginTop: 2 }}>Registration is completely free. No booking or payment is created. Our team will call you to confirm the date and schedule.</P>
+            <P bold style={{ color: colors.primary }}>{t('tr.bannerTitle')}</P>
+            <P small style={{ marginTop: 2 }}>{t('tr.bannerBody')}</P>
           </View>
         </Row>
       </Card>
       {err ? <Alert kind="error">{err}</Alert> : null}
       <Card>
-        <H2 style={{ marginBottom: 12 }}>Hospital details</H2>
-        <Input label="Hospital Name *" value={f.hospital_name} onChangeText={set('hospital_name')} error={errors.hospital_name} placeholder="e.g. City Care Hospital" />
-        <Input label="Contact Person Name *" value={f.contact_person} onChangeText={set('contact_person')} error={errors.contact_person} placeholder="Who should we call?" autoComplete="name" />
-        <Input label="Contact Number *" value={f.contact_phone} onChangeText={set('contact_phone')} error={errors.contact_phone} keyboardType="phone-pad" placeholder="98765 43210" autoComplete="tel" />
-        <Input label="Hospital Address / Location *" value={f.address} onChangeText={set('address')} error={errors.address} multiline placeholder="Building, area, city" style={{ minHeight: 70, textAlignVertical: 'top' }} />
+        <H2 style={{ marginBottom: 12 }}>{t('tr.hospitalDetails')}</H2>
+        <Input label={t('tr.hospitalNameReq')} value={f.hospital_name} onChangeText={set('hospital_name')} error={errors.hospital_name} placeholder="e.g. City Care Hospital" />
+        <Input label={t('tr.contactNameReq')} value={f.contact_person} onChangeText={set('contact_person')} error={errors.contact_person} autoComplete="name" />
+        <Input label={t('tr.contactPhoneReq')} value={f.contact_phone} onChangeText={set('contact_phone')} error={errors.contact_phone} keyboardType="phone-pad" placeholder="98765 43210" autoComplete="tel" />
+        <Input label={t('tr.addressReq')} value={f.address} onChangeText={set('address')} error={errors.address} multiline style={{ minHeight: 70, textAlignVertical: 'top' }} />
       </Card>
       <Card>
-        <H2 style={{ marginBottom: 12 }}>Type of Training Required *</H2>
+        <H2 style={{ marginBottom: 12 }}>{t('tr.typeReq')}</H2>
         <Choice options={TYPES} value={type} onChange={(v) => { setType(v); setErrors((e) => ({ ...e, training_type: undefined })); }} error={errors.training_type} />
-        <Input label="Number of Staff to be Trained *" value={f.staff_count} onChangeText={(v) => set('staff_count')(v.replace(/[^\d]/g, ''))} error={errors.staff_count} keyboardType="number-pad" placeholder="e.g. 10" maxLength={4} />
+        <Input label={t('tr.staffCountReq')} value={f.staff_count} onChangeText={(v) => set('staff_count')(v.replace(/[^\d]/g, ''))} error={errors.staff_count} keyboardType="number-pad" placeholder="e.g. 10" maxLength={4} />
       </Card>
       <Card>
-        <H2 style={{ marginBottom: 12 }}>Preferred Training Mode *</H2>
+        <H2 style={{ marginBottom: 12 }}>{t('tr.modeReq')}</H2>
         <Choice options={MODES} value={mode} onChange={(v) => { setMode(v); setErrors((e) => ({ ...e, training_mode: undefined })); }} error={errors.training_mode} />
-        <DateField label="Preferred Training Date (optional)" value={f.preferred_date} onChange={set('preferred_date')} minimumDate={today()} placeholder="No preference" hint="GRUUTO will confirm the final date with you." />
-        <Input label="Additional Message (optional)" value={f.message} onChangeText={set('message')} multiline maxLength={2000} placeholder="Shift timings, specific topics, number of batches…" style={{ minHeight: 90, textAlignVertical: 'top' }} />
+        <DateField label={t('tr.prefDate')} value={f.preferred_date} onChange={set('preferred_date')} minimumDate={today()} placeholder="No preference" hint={t('tr.prefDateHint')} />
+        <Input label={t('tr.messageOpt')} value={f.message} onChangeText={set('message')} multiline maxLength={2000} style={{ minHeight: 90, textAlignVertical: 'top' }} />
       </Card>
-      <Button title="Submit Free Training Request" onPress={submit} loading={busy} />
-      <P muted small style={{ textAlign: 'center', marginTop: 10 }}>Free of charge · Separate from staff bookings</P>
+      <Button title={t('tr.submit')} onPress={submit} loading={busy} />
+      <P muted small style={{ textAlign: 'center', marginTop: 10 }}>{t('tr.footerNote')}</P>
     </Screen>
   );
 }

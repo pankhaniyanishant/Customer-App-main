@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuth } from '../lib/auth';
+import { useLang, useT } from '../lib/i18n';
 import { registerForPush, subscribeToNotifications } from '../lib/notifications';
 import { colors } from '../lib/theme';
 import { Loading } from '../components/ui';
@@ -12,10 +13,12 @@ const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 5
 
 function Gate() {
   const { ready, user, bootstrap } = useAuth();
+  const bootstrapLang = useLang((s) => s.bootstrapLang);
+  const { t } = useT();
   const segments = useSegments();
   const router = useRouter();
 
-  useEffect(() => { bootstrap(); }, []);
+  useEffect(() => { bootstrap(); bootstrapLang(); }, []);
 
   useEffect(() => {
     if (!ready) return;
@@ -41,16 +44,16 @@ function Gate() {
     <Stack screenOptions={{ headerStyle: { backgroundColor: colors.surface }, headerTintColor: colors.text, headerTitleStyle: { fontWeight: '600' }, headerShadowVisible: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="booking/new" options={{ title: 'New booking', presentation: 'modal' }} />
-      <Stack.Screen name="booking/[id]" options={{ title: 'Booking' }} />
-      <Stack.Screen name="complaint/[bookingId]" options={{ title: 'Raise a complaint', presentation: 'modal' }} />
-      <Stack.Screen name="training/new" options={{ title: 'Request Free Staff Training', presentation: 'modal' }} />
-      <Stack.Screen name="training/index" options={{ title: 'Staff training requests' }} />
-      <Stack.Screen name="training/[id]" options={{ title: 'Training request' }} />
-      <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
-      <Stack.Screen name="payments" options={{ title: 'Payment history' }} />
-      <Stack.Screen name="profile/edit" options={{ title: 'Hospital profile' }} />
-      <Stack.Screen name="profile/password" options={{ title: 'Change password' }} />
+      <Stack.Screen name="booking/new" options={{ title: t('nav.newBooking'), presentation: 'modal' }} />
+      <Stack.Screen name="booking/[id]" options={{ title: t('nav.booking') }} />
+      <Stack.Screen name="complaint/[bookingId]" options={{ title: t('nav.complaint'), presentation: 'modal' }} />
+      <Stack.Screen name="training/new" options={{ title: t('nav.trainingNew'), presentation: 'modal' }} />
+      <Stack.Screen name="training/index" options={{ title: t('nav.trainingList') }} />
+      <Stack.Screen name="training/[id]" options={{ title: t('nav.trainingDetail') }} />
+      <Stack.Screen name="notifications" options={{ title: t('nav.notifications') }} />
+      <Stack.Screen name="payments" options={{ title: t('nav.payments') }} />
+      <Stack.Screen name="profile/edit" options={{ title: t('nav.editProfile') }} />
+      <Stack.Screen name="profile/password" options={{ title: t('nav.changePassword') }} />
     </Stack>
   );
 }

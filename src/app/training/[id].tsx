@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { api, errMsg } from '../../lib/api';
+import { useT } from '../../lib/i18n';
 import { dateOnly, dateTime } from '../../lib/format';
 import { colors } from '../../lib/theme';
 import { Screen, Card, Button, P, H2, Badge, KV, Loading, Alert, Row } from '../../components/ui';
@@ -20,36 +21,35 @@ const STEPS: { key: TrainingStatus; label: string; hint: string }[] = [
 export default function TrainingDetail() {
   const { id, created } = useLocalSearchParams<{ id: string; created?: string }>();
   const router = useRouter();
+  const { t } = useT();
   const q = useQuery({ queryKey: ['training-requests', id], queryFn: () => api.get(`/customer/training-requests/${id}`).then((r) => r.data as TrainingRequest) });
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) return <Screen><Alert kind="error">{errMsg(q.error)}</Alert></Screen>;
-  const t = q.data;
-  const rejected = t.status === 'rejected';
-  const idx = STEPS.findIndex((s) => s.key === t.status);
+  const tr = q.data;
+  const rejected = tr.status === 'rejected';
+  const idx = STEPS.findIndex((s) => s.key === tr.status);
   return (
     <Screen refreshing={q.isFetching && !q.isLoading} onRefresh={() => q.refetch()}>
       {created === '1' && (
         <Card style={{ backgroundColor: colors.successSoft, borderColor: colors.success, alignItems: 'center', paddingVertical: 22 }}>
           <Ionicons name="checkmark-circle" size={48} color={colors.success} />
-          <Text style={{ fontSize: 18, fontWeight: '700', color: colors.primary, marginTop: 6, textAlign: 'center' }}>Request submitted!</Text>
-          <P style={{ textAlign: 'center', marginTop: 6 }}>Thank you. Your free staff training request <Text style={{ fontWeight: '700' }}>#{t.id}</Text> has been sent to GRUUTO. Our team will call <Text style={{ fontWeight: '700' }}>{t.contact_person}</Text> on <Text style={{ fontWeight: '700' }}>{t.contact_phone}</Text> to confirm the date and schedule.</P>
-          <P muted small style={{ textAlign: 'center', marginTop: 8 }}>No payment is required.</P>
+          <Text style={{ fontSize: 18, fontWeight: '700', color: colors.primary, marginTop: 6, textAlign: 'center' }}>{t('tr.submittedTitle')}</Text>
+          <P style={{ textAlign: 'center', marginTop: 6 }}>#{tr.id} · {tr.contact_person} ({tr.contact_phone})</P>
         </Card>
       )}
       <Card>
-        <Row between><H2>Training request #{t.id}</H2><Badge status={t.status} label={t.status_label} /></Row>
-        <P muted small style={{ marginTop: 4 }}>Submitted {dateTime(t.created_at)}</P>
-        {t.status === 'training_scheduled' && t.scheduled_at && (
+        <Row between><H2>#{tr.id}</H2><Badge status={tr.status} label={tr.status_label} /></Row>
+        <P muted small style={{ marginTop: 4 }}>{dateTime(tr.created_at)}</P>
+        {tr.status === 'training_scheduled' && tr.scheduled_at && (
           <View style={{ backgroundColor: colors.accentSoft, borderRadius: 8, padding: 12, marginTop: 12 }}>
-            <P small style={{ color: '#b24e00' }}>Confirmed training schedule</P>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: '#b24e00', marginTop: 2 }}>{dateOnly(t.scheduled_at)} · {new Date(t.scheduled_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</Text>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: '#b24e00', marginTop: 2 }}>{dateOnly(tr.scheduled_at)} · {new Date(tr.scheduled_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</Text>
           </View>
         )}
-        {rejected && <Alert kind="error">This request could not be accommodated. Please contact GRUUTO for more details or submit a new request.</Alert>}
+        {rejected && <Alert kind="error">Rejected</Alert>}
       </Card>
       {!rejected && (
         <Card>
-          <H2 style={{ marginBottom: 10 }}>Progress</H2>
+          <H2 style={{ marginBottom: 10 }}>{t('tr.progress')}</H2>
           {STEPS.map((s, i) => {
             const done = i <= idx; const current = i === idx;
             return (
@@ -65,20 +65,20 @@ export default function TrainingDetail() {
         </Card>
       )}
       <Card>
-        <H2 style={{ marginBottom: 6 }}>Details</H2>
-        <KV k="Hospital" v={t.hospital_name} />
-        <KV k="Contact person" v={t.contact_person} />
-        <KV k="Contact number" v={t.contact_phone} />
-        <KV k="Address" v={t.address} />
-        <KV k="Training" v={t.training_type_label} />
-        <KV k="Staff to train" v={String(t.staff_count)} />
-        <KV k="Mode" v={t.training_mode_label} />
-        <KV k="Preferred date" v={t.preferred_date ? dateOnly(t.preferred_date + 'T00:00:00') : 'No preference'} />
-        <KV k="Fee" v="Free" />
-        {t.message ? <View style={{ marginTop: 8 }}><P muted small>Your message</P><P>{t.message}</P></View> : null}
+        <H2 style={{ marginBottom: 6 }}>{t('tr.details')}</H2>
+        <KV k={t('auth.hospitalName')} v={tr.hospital_name} />
+        <KV k={t('auth.contactPerson')} v={tr.contact_person} />
+        <KV k={t('auth.phone')} v={tr.contact_phone} />
+        <KV k={t('auth.address')} v={tr.address} />
+        <KV k={t('tr.typeReq')} v={tr.training_type_label} />
+        <KV k={t('tr.staffCountReq')} v={String(tr.staff_count)} />
+        <KV k={t('tr.modeReq')} v={tr.training_mode_label} />
+        <KV k={t('tr.prefDate')} v={tr.preferred_date ? dateOnly(tr.preferred_date + 'T00:00:00') : '—'} />
+        <KV k={t('tr.fee')} v={t('tr.freeLabel')} />
+        {tr.message ? <View style={{ marginTop: 8 }}><P>{tr.message}</P></View> : null}
       </Card>
-      <Button title="View all my training requests" variant="secondary" onPress={() => router.replace('/training')} />
-      {created === '1' && <Button title="Back to home" variant="ghost" onPress={() => router.replace('/(tabs)')} style={{ marginTop: 6 }} />}
+      <Button title={t('tr.viewAll')} variant="secondary" onPress={() => router.replace('/training')} />
+      {created === '1' && <Button title={t('tr.backHome')} variant="ghost" onPress={() => router.replace('/(tabs)')} style={{ marginTop: 6 }} />}
     </Screen>
   );
 }
