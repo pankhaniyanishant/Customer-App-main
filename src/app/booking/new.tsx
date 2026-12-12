@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
@@ -7,11 +7,14 @@ import { api, errMsg } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useT } from '../../lib/i18n';
 import { money } from '../../lib/format';
+import { colors, radius } from '../../lib/theme';
 import { Screen, Card, Button, Input, P, H2, KV, Row, Stepper, Alert } from '../../components/ui';
 import { DateTimeField } from '../../components/DateTimeField';
 import type { Pricing, Quote } from '../../lib/types';
 
 function nextSlot() { const d = new Date(Date.now() + 2 * 3600000); d.setMinutes(0, 0, 0); return d; }
+
+const RATE_PRESETS = [150, 200, 250, 300, 500];
 
 export default function NewBooking() {
   const router = useRouter();
@@ -22,6 +25,8 @@ export default function NewBooking() {
   const [start, setStart] = useState(nextSlot());
   const [hours, setHours] = useState(4);
   const [workers, setWorkers] = useState(1);
+  const [rateText, setRateText] = useState('150');
+  const [rateInit, setRateInit] = useState(false);
   const [address, setAddress] = useState(profile?.address || '');
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(profile?.lat && profile?.lng ? { lat: Number(profile.lat), lng: Number(profile.lng) } : null);
   const [notes, setNotes] = useState('');
@@ -31,10 +36,23 @@ export default function NewBooking() {
   const [locBusy, setLocBusy] = useState(false);
 
   useEffect(() => {
+    if (pricing.data?.hourly_rate && !rateInit) {
+      setRateText(String(pricing.data.hourly_rate));
+      setRateInit(true);
+    }
+  }, [pricing.data?.hourly_rate, rateInit]);
+
+  const parsedRate = Number(rateText);
+  const validRate = Number.isFinite(parsedRate) && parsedRate >= 50 && parsedRate <= 50000;
+
+  useEffect(() => {
+    if (!validRate) { setQuote(null); return; }
     let alive = true;
-    api.post('/customer/bookings/quote', { duration_hours: hours, workers_required: workers }).then((r) => { if (alive) { setQuote(r.data); setErr(''); } }).catch((e) => { if (alive) { setQuote(null); setErr(errMsg(e)); } });
+    api.post('/customer/bookings/quote', { duration_hours: hours, workers_required: workers, hourly_rate: parsedRate })
+      .then((r) => { if (alive) { setQuote(r.data); setErr(''); } })
+      .catch((e) => { if (alive) { setQuote(null); setErr(errMsg(e)); } });
     return () => { alive = false; };
-  }, [hours, workers]);
+  }, [hours, workers, parsedRate, validRate]);
 
   const useLocation = async () => {
     setLocBusy(true);
@@ -49,11 +67,15 @@ export default function NewBooking() {
   };
 
   const submit = async () => {
+    if (!validRate) { setErr(t('book.hourlyRateInvalid')); return; }
     if (!address.trim()) { setErr(t('book.enterAddress')); return; }
     if (start.getTime() < Date.now()) { setErr(t('book.futureStart')); return; }
     setBusy(true); setErr('');
     try {
-      const r = await api.post('/customer/bookings', { scheduled_start: start.toISOString(), duration_hours: hours, workers_required: workers, address, lat: loc?.lat ?? null, lng: loc?.lng ?? null, notes: notes || undefined });
+      const r = await api.post('/customer/bookings', {
+        scheduled_start: start.toISOString(), duration_hours: hours, workers_required: workers,
+        hourly_rate: parsedRate, address, lat: loc?.lat ?? null, lng: loc?.lng ?? null, notes: notes || undefined,
+      });
       qc.invalidateQueries({ queryKey: ['bookings'] }); qc.invalidateQueries({ queryKey: ['dashboard'] });
       router.replace(`/booking/${r.data.id}`);
     } catch (e) { setErr(errMsg(e)); setBusy(false); }
@@ -75,6 +97,37 @@ export default function NewBooking() {
         <P muted small style={{ marginTop: 8 }}>{t('book.workersHint')}</P>
       </Card>
       <Card>
+        <H2 style={{ marginBottom: 12 }}>{t('book.salary')}</H2>
+        <Input
+          label={t('book.hourlyRateLabel')}
+          value={rateText}
+          onChangeText={(v) => setRateText(v.replace(/[^\d]/g, ''))}
+          keyboardType="number-pad"
+          maxLength={5}
+          placeholder="150"
+          hint={t('book.hourlyRateHint')}
+          error={rateText && !validRate ? t('book.hourlyRateInvalid') : undefined}
+        />
+        <Row style={{ flexWrap: 'wrap', gap: 8 }}>
+          {RATE_PRESETS.map((r) => {
+            const active = parsedRate === r;
+            return (
+              <Pressable
+                key={r}
+                onPress={() => setRateText(String(r))}
+                style={{
+                  paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1,
+                  borderColor: active ? colors.primary : colors.border,
+                  backgroundColor: active ? colors.primarySoft : colors.surface,
+                }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: active ? '700' : '500', color: active ? colors.primary : colors.text }}>₹{r}/h</Text>
+              </Pressable>
+            );
+          })}
+        </Row>
+      </Card>
+      <Card>
         <H2 style={{ marginBottom: 12 }}>{t('book.where')}</H2>
         <Input label={t('book.workAddress')} value={address} onChangeText={setAddress} multiline placeholder={t('book.workAddressPh')} />
         <Row between style={{ marginBottom: 14 }}>
@@ -88,6 +141,7 @@ export default function NewBooking() {
         {quote ? <View>
           <KV k={`${workers} × ${hours}h × ${money(quote.hourly_rate, quote.currency)}/h`} v={money(quote.subtotal, quote.currency)} />
           <KV k={t('book.includesFee', { pct: quote.platform_fee_percent })} v={money(quote.platform_fee, quote.currency)} />
+          <KV k={t('book.workerEarning', { pct: quote.platform_fee_percent })} v={money(quote.per_worker_earning, quote.currency)} />
           <KV k={t('book.totalPayable')} v={<P bold style={{ fontSize: 17 }}>{money(quote.total_amount, quote.currency)}</P>} />
           <P muted small style={{ marginTop: 6 }}>{t('book.pricePolicy', { free: p?.cancellation_free_hours ?? 12, fee: p?.cancellation_fee_percent ?? 20 })}</P>
         </View> : <P muted>{t('book.calculating')}</P>}
